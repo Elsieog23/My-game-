@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moo or Not Moo — Lamumu Edition</title>
+<style>
+body{font-family:Arial,sans-serif;background:#fff7eb;color:#2b2b2b;margin:0;padding:0}
+.wrap{max-width:720px;margin:20px auto;padding:16px}
+header{display:flex;align-items:center;gap:12px}
+.logo{font-size:36px}
+h1{margin:0;font-size:20px}
+.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);margin-top:14px}
+.statement{font-size:18px;margin:12px 0}
+.controls{display:flex;gap:12px;flex-wrap:wrap}
+button{flex:1;padding:12px;border-radius:10px;border:0;font-size:16px;cursor:pointer}
+.moo{background:linear-gradient(90deg,#ffefdb,#ffd9b3)}
+.notmoo{background:linear-gradient(90deg,#eef6ff,#d6ebff)}
+.info{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px}
+.score{font-weight:700}
+.footer{margin-top:14px;font-size:13px;color:#666}
+.tiny{padding:8px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">🐄</div><div><h1>Moo or Not Moo — Lamumu Edition</h1></div></header>
+<div class="card">
+<div id="round">Round <span id="roundNum">1</span> / <span id="roundTotal">50</span></div>
+<div class="statement" id="statement">Loading...</div>
+<div class="controls">
+<button class="moo" id="btnMoo">🐄 Moo (True)</button>
+<button class="notmoo" id="btnNotMoo">❌ Not Moo (False)</button>
+</div>
+<div class="info">
+<div>Score: <span class="score" id="score">0</span></div>
+<div>Streak: <span id="streak">0</span></div>
+</div>
+<div class="controls">
+<button id="skip" class="tiny">Skip</button>
+<button id="restart" class="tiny">Restart</button>
+</div>
+<div class="footer" id="feedback"></div>
+</div>
+</div>
+<script>
+const items = [
+{"q":"Lamumudotxyz is just another NFT project with no unique culture.","a":false},
+{"q":"Lamumudotxyz is crafting a culture in the Commondotxyz ecosystem.","a":true},
+{"q":"The signature greeting used by Lamumu is \"gMoo.\"","a":true},
+{"q":"Lamumu is described as the Ancient Common God.","a":true},
+{"q":"Lamumu has no humor, creativity, or community spirit.","a":false},
+{"q":"If you’re seeing Lamumu, you might want to get yourself a Lamoolist.","a":true},
+{"q":"Commondotxyz is just a marketplace for selling NFTs.","a":false},
+{"q":"Commondotxyz empowers creators to mint NFTs, launch tokens, and build communities.","a":true},
+{"q":"Commondotxyz is backed by top VCs like Polychain and DragonFly.","a":true},
+{"q":"NFTs are dead, and Commondotxyz cannot change that narrative.","a":false},
+{"q":"Commondotxyz is the bridge between creativity, community, and decentralized innovation.","a":true},
+{"q":"Commondotxyz allows dreamers and builders to turn ideas into digital assets.","a":true},
+{"q":"Commondotxyz only supports tokens, not NFTs or communities.","a":false},
+{"q":"Projects like Lamumu prove NFTs can still thrive through Commondotxyz.","a":true},
+{"q":"Commondotxyz lets anyone mint NFTs or digital coins.","a":true},
+{"q":"NFTs on Commondotxyz have no purpose or governance utility.","a":false},
+{"q":"Commondotxyz has customizable forums and integrates Web3 logins.","a":true},
+{"q":"Common enables Web3 projects to launch ERC-20 tokens.","a":true},
+{"q":"Common enables token-gated forums, on-chain polls, and treasury management.","a":true},
+{"q":"Commondotxyz is only useful for developers, not artists or communities.","a":false},
+{"q":"Lamumu is just a random animal NFT with no personality.","a":false},
+{"q":"Lamumu embodies a playful cow-themed persona.","a":true},
+{"q":"Lamumu fans often rally with gMoo greetings.","a":true},
+{"q":"Lamumu content is only serious and never humorous.","a":false},
+{"q":"Lamumu is part of a vibrant ecosystem created by Commondotxyz.","a":true},
+{"q":"The Moo team is the core team of the community.","a":true},
+{"q":"Mooderator is the Discord moderator role.","a":true},
+{"q":"Lamoolost is the GTD Whitelist role.","a":true},
+{"q":"Calfy is the pre-GTD role for contributing Lamumu community members (FCFS).","a":true},
+{"q":"Grass is awarded to those who contribute memes or art content.","a":true},
+{"q":"Milker is awarded to users who are inactive on both Discord and Twitter.","a":false},
+{"q":"Lamumu member is granted to users who reach Level 3 by being active in Discord.","a":true},
+{"q":"Verified moo is the role for verified members.","a":true},
+{"q":"Server booster is given to members who boost the server.","a":true},
+{"q":"Every new member automatically gets the Moo team role.","a":false},
+{"q":"There are 47.9k members in the Lamumu Discord community.","a":true},
+{"q":"Lamumu only spreads negativity across the community.","a":false},
+{"q":"Aura points are part of the Commondotxyz ecosystem.","a":true},
+{"q":"Lamumu fans often say “Gmoo everyone” to spread positivity.","a":true},
+{"q":"Lamumu collects sadness instead of Moo coins.","a":false},
+{"q":"Lamumu community vibes only allow happiness and joy, no room for negativity.","a":true},
+{"q":"Lamumu content creators only post boring, serious updates.","a":false},
+{"q":"Lamumu community members can earn rewards through contribution and activity.","a":true},
+{"q":"Calfy role members are part of the contributing Lamumu community before GTD.","a":true},
+{"q":"Grass role members contribute memes or art to the community.","a":true},
+{"q":"Milker role members are active both on Discord and Twitter.","a":true},
+{"q":"Lamumu member role is granted after reaching Level 3 by being active in Discord.","a":true},
+{"q":"Verified moo role means a member has been verified.","a":true},
+{"q":"Server booster role is only for members who boost the Discord server.","a":true},
+{"q":"Lamumu community members cannot participate in token-gated forums on Commondotxyz.","a":false}
+];
+
+let round = 0;
+let score = 0;
+let streak = 0;
+
+function pickQuestion(){
+if(round>=items.length){endGame();return;}
+round++;
+document.getElementById('roundNum').textContent = round;
+const q = items[Math.floor(Math.random()*items.length)];
+document.getElementById('statement').textContent = q.q;
+document.getElementById('statement').dataset.answer = q.a ? 'true' : 'false';
+}
+
+function answer(choice){
+const correct = document.getElementById('statement').dataset.answer==='true';
+const got = choice==='moo';
+if(got===correct){score+=10;streak++;document.getElementById('feedback').textContent="✅ Correct! +10 joy points.";}
+else{score=Math.max(0,score-5);streak=0;document.getElementById('feedback').textContent="❌ Oops! -5 points."; }
+document.getElementById('score').textContent = score;
+document.getElementById('streak').textContent = streak;
+setTimeout(pickQuestion,800);
+}
+
+function endGame(){
+document.getElementById('statement').textContent="Game over — final score: "+score+" joy points!";
+document.getElementById('feedback').textContent="Share your score and play again!";
+document.getElementById('btnMoo').disabled=true;
+document.getElementById('btnNotMoo').disabled=true;
+}
+
+document.getElementById('btnMoo').addEventListener('click',()=>answer('moo'));
+document.getElementById('btnNotMoo').addEventListener('click',()=>answer('notmoo'));
+document.getElementById('skip').addEventListener('click',()=>{streak=0;document.getElementById('streak').textContent=streak;pickQuestion();});
+document.getElementById('restart').addEventListener('click',()=>{round=0;score=0;streak=0;document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;document.getElementById('btnMoo').disabled=false;document.getElementById('btnNotMoo').disabled=false;pickQuestion();});
+
+pickQuestion();
+</script>
+</body>
+</html>
